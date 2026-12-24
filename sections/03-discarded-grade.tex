@@ -1,0 +1,107 @@
+\section{The discarded grade}
+\label{sec:theory}
+
+Equation \eqref{eq:grade3} is generally non-zero pointwise. Write
+\begin{equation}
+  \eps(\bx) := \int \bG(\bx-\bx')\cdot\bomega(\bx')\,\dd V'
+  \label{eq:eps}
+\end{equation}
+for its pseudoscalar coefficient. It has the dimensions of velocity.
+
+\subsection{The residual is the potential of the divergence}
+
+\begin{theorem}[Divergence potential]
+\label{thm:C}
+For vorticity of compact support,
+\begin{equation}
+  \eps(\bx) = -\int \frac{(\nabla\cdot\bomega)(\bx')}{4\pi|\bx-\bx'|}\dd V' ,
+  \qquad\text{hence}\qquad \nabla^2\eps = \nabla\cdot\bomega .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\phi(\bx,\bx') = 1/(4\pi|\bx-\bx'|)$, so that
+$\nabla_{\bx'}\phi = (\bx-\bx')/(4\pi|\bx-\bx'|^3) = \bG(\bx-\bx')$ and
+\eqref{eq:eps} reads $\int(\nabla_{\bx'}\phi)\cdot\bomega\,\dd V'$. Integrating
+by parts,
+\[
+  \eps(\bx) = \oint \phi\,\bomega\cdot\bn\,\dd S'
+            - \int \phi\,(\nabla'\!\cdot\bomega)\,\dd V' ,
+\]
+with the surface term vanishing for compactly supported $\bomega$. Applying
+$\nabla^2_{\bx}$ and using $\nabla^2_{\bx}\phi = -\delta(\bx-\bx')$ gives the
+second statement.
+\end{proof}
+
+The grade the classical formulation discards is therefore precisely the
+Newtonian potential of the solenoidality defect: a smoothed, non-local measure
+of $\nabla\cdot\bomega$ reporting its integrated effect on the velocity field
+rather than a pointwise derivative.
+
+\subsection{Closure of filaments and sheets}
+
+\begin{theorem}[Helmholtz obstruction]
+\label{thm:B}
+$\eps$ vanishes identically for all field points if and only if the circulation
+of every filament is constant along closed curves, and every sheet strength is
+surface-solenoidal with edge circulation shed into bounding filaments.
+\end{theorem}
+
+\begin{proof}[Sketch]
+Along a curve with unit tangent $\mathbf{t}$ and circulation $\Gamma$,
+$\bG\cdot\mathbf{t} = (4\pi)^{-1}\dd(1/|\br|)/\dd s$, so the line integral of
+\eqref{eq:eps} telescopes and vanishes on any closed curve of constant $\Gamma$.
+For a sheet of strength $\bgamma$ on $S$,
+$\int_S\bG\cdot\bgamma\,\dd S
+ = \oint_{\partial S}(\bgamma/|\br|)\cdot\dd\boldsymbol{\ell}_\perp
+ - \int_S(\nabla_S\!\cdot\bgamma)/|\br|\,\dd S$,
+vanishing exactly when the sheet strength is surface-solenoidal and the edge
+term is absorbed by shed filaments. These are Helmholtz's vortex theorems and
+the wake-shedding condition.
+\end{proof}
+
+Grade projection $\grade{\cdot}{1}$ is thus not a notational convenience but a
+licence, valid only when the vortex system is closed. Every vortex code assumes
+this silently; retaining the grade makes the assumption a computable number.
+
+\subsection{The discrete residual carries no floor}
+
+A diagnostic whose zero is a quadrature-error floor cannot separate a broken
+vortex system from an under-resolved one. The discrete form is sharp.
+
+\begin{theorem}[Exact discrete closure]
+\label{thm:Bprime}
+Integrating \eqref{eq:eps} in closed form along a straight segment from
+$\mathbf{a}$ to $\mathbf{b}$,
+\begin{equation}
+  \int_{\mathbf{a}}^{\mathbf{b}}\bG\cdot\bomega\,\dd\ell
+  = \frac{\Gamma}{4\pi}\left[\frac{1}{|\bx-\mathbf{b}|}-\frac{1}{|\bx-\mathbf{a}|}\right],
+  \label{eq:telescope}
+\end{equation}
+and identically under the Rosenhead--Moore mollifier with
+$|\br|\mapsto\sqrt{|\br|^2+\delta^2}$. Hence for a closed polygonal filament of
+constant circulation evaluated with exact segment integration, $\eps=0$ to
+round-off for any number of segments and any core radius.
+\end{theorem}
+
+Exact segment integration is therefore a requirement of the method rather than
+an optimisation: with midpoint quadrature the residual acquires an $O(h^2)$
+floor (Table~\ref{tab:filament}) that would mask a genuine closure violation of
+comparable size.
+
+\begin{remark}
+A regular polygon cancels the midpoint-quadrature residual by symmetry rather
+than by closure. Validation must use an asymmetric curve.
+\end{remark}
+
+\subsection{Blindness to sources}
+
+\begin{corollary}
+\label{cor:blind}
+Scalar measures contribute nothing to grade 3. In a mixed field
+$Q = q + I\bomega$, $\eps$ depends on $\bomega$ alone.
+\end{corollary}
+
+This is immediate from \eqref{eq:grade3} and allows the diagnostic to be
+embedded unchanged in a source-dominated problem, as Section~\ref{sec:mixed}
+demonstrates.

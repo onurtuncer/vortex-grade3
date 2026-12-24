@@ -1,0 +1,82 @@
+\section{Verification}
+\label{sec:verification}
+
+All results come from a dependency-free C++20 implementation; an independent
+Python implementation reproduces the deterministic rows exactly. Verification
+uses a brute-force eight-component $Cl(3,0)$ product engine sharing no code path
+with the closed-form grade expressions, together with refined quadrature,
+rather than algebraic restatements of the same formulae.
+
+\begin{table}[htbp]
+\centering
+\caption{Verification of the kernel and its grade projections. Rows 1--2 are the
+substantive checks; rows 3--5 confirm that the element constructors reduce to
+the classical formulae.}
+\label{tab:verify}
+\begin{tabular}{lr}
+\toprule
+Check & Max.\ error \\
+\midrule
+$\grade{\bG Q}{1}$ vs.\ independent $Cl(3,0)$ product & \num{2.22e-16} \\
+$\grade{\bG Q}{3}$ vs.\ independent $Cl(3,0)$ product & \num{0.0} \\
+Source element vs.\ $\sigma\br/4\pi|\br|^3$ & \num{4.44e-16} \\
+Filament element vs.\ Biot--Savart & \num{5.55e-17} \\
+Sheet element vs.\ $\bgamma\times\br/4\pi|\br|^3$ & \num{1.11e-16} \\
+Mollification commutes with grade projection & \num{5.55e-17} \\
+Exact segment vs.\ refined quadrature (relative) & \num{4.08e-9} \\
+Panel integral vs.\ refined quadrature (relative) & \num{9.80e-7} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~\ref{thm:C} is verified in Table~\ref{tab:thmC} against the analytically
+differentiated blob field by an independent code path. The gradient row is
+included because the stretching schemes of Section~\ref{sec:dynamic} depend on
+the velocity Jacobian, and an incorrect one would invalidate those results
+silently.
+
+\begin{table}[htbp]
+\centering
+\caption{Theorem~\ref{thm:C}: $\nabla^2\eps = \nabla\cdot\bomega$ by central
+differences against the analytic divergence of the blob field. Second-order
+convergence; the finite difference is the only error source.}
+\label{tab:thmC}
+\begin{tabular}{lr}
+\toprule
+Check & Max.\ relative error \\
+\midrule
+$\nabla\bu$ vs.\ central differences & \num{1.24e-8} \\
+$\nabla^2\eps$ vs.\ $\nabla\cdot\bomega$, $h=0.04$ & \num{4.33e-2} \\
+$\nabla^2\eps$ vs.\ $\nabla\cdot\bomega$, $h=0.02$ & \num{1.08e-2} \\
+$\nabla^2\eps$ vs.\ $\nabla\cdot\bomega$, $h=0.01$ & \num{2.71e-3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+A vortex ring cannot verify Theorem~\ref{thm:C}. Particles at exact parametric
+points with exact tangents integrate a smooth closed curve spectrally, so both
+sides sit at round-off and the comparison is noise against noise.
+Table~\ref{tab:thmC} uses a cloud of 60 particles with random positions and
+strengths.
+\end{remark}
+
+\subsection{Solver validation}
+
+Two solvers built on the kernel establish that the implementation is sound
+before the diagnostic is exercised. A source-panel Neumann solve for a sphere in
+uniform flow converges at $O(h)$ in surface speed --- measured orders $0.94$ and
+$1.06$ over $80\to320\to1280$ panels --- against the exact
+$\tfrac32 U\sin\theta$, with the Neumann residual at round-off
+($\le\!\num{5.6e-15}$). Here $\eps\equiv0$ identically, which is the correct
+reading of the diagnostic rather than a limitation: a source-only field has no
+vortex system whose closure could fail.
+
+An elliptic-wing vortex lattice is validated asymptotically against Prandtl's
+lifting-line theory, itself $O(1/AR)$. The deficit falls as $-4.49\%$,
+$-1.58\%$, $-0.53\%$, $-0.21\%$, $-0.13\%$ for $AR = 8,16,32,64,128$, vanishing
+where the reference theory becomes valid; the residual at $AR=8$ is the known
+lifting-surface deficiency of a single chordwise row. Near-field induced drag
+converges to about $-1.8\%$ rather than zero, the well-known weakness of
+near-field $C_{D_i}$ in a vortex lattice, for which the Trefftz-plane
+evaluation is the standard remedy and is not implemented here.

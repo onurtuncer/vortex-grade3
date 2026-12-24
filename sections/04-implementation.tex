@@ -1,0 +1,85 @@
+\section{Implementation}
+\label{sec:implementation}
+
+\subsection{Adding it to an existing solver}
+
+Let $\mathbf{g} = \bG_\delta(\bx-\bx')$ be the regularised kernel vector already
+formed inside the velocity loop. Then
+\begin{equation}
+  \grade{\bG Q}{1} = q\,\mathbf{g} + \bomega\times\mathbf{g},
+  \qquad
+  \grade{\bG Q}{3} = \mathbf{g}\cdot\bomega ,
+\end{equation}
+so the diagnostic is accumulated by
+\begin{verbatim}
+    residual += dot(g, omega);   // 3 multiplies, 2 adds
+\end{verbatim}
+alongside the existing velocity accumulation. There is no additional kernel
+evaluation, no square root, no transcendental, and no grid. Evaluating
+$\nabla\cdot\bomega$ directly instead would require a second summation against
+$\nabla\zeta_\delta$, a different radial power, at a cost comparable to the
+velocity sum itself.
+
+\subsection{Behaviour under fast summation}
+\label{sec:fmm}
+
+Since $\bG = -\nabla\phi$ with $\phi$ the Laplace kernel, \eqref{eq:rep} factors
+as $\bu = -\nabla(\phi\star Q)$, where $\phi\star Q$ is componentwise: four
+independent scalar Laplace convolutions. Both grades then follow from
+differentiating the \emph{same} local expansion,
+$\grade{\nabla\Psi}{1} = \nabla\Psi_0 + \nabla\cdot\Psi_2$ and
+$\grade{\nabla\Psi}{3} = \nabla\wedge\Psi_2$, so the diagnostic remains $O(1)$
+per evaluation at any problem size rather than degrading into a separate
+$O(N\log N)$ pass.
+
+We claim no reduction in the number of convolutions relative to a classical
+treecode or fast multipole implementation \cite{greengard1987}. The classical formulation also
+computes one scalar potential and a three-component vector potential, and
+already places all elements in a single tree. The claim is only that the
+residual is free once the velocity is being computed.
+
+\begin{remark}[Free in cost; accuracy set by the velocity]
+\label{rem:accuracy}
+Under an \emph{approximate} evaluation the residual inherits the velocity's
+\emph{absolute} error, and since $|\eps|\ll|\bu|$ on a nearly solenoidal field
+its relative accuracy is correspondingly worse. A Cartesian treecode on the
+volumetric ring of Section~\ref{sec:relaxation} makes the relation concrete:
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+order & $\theta$ & velocity rel. & $\eps$ rel. & $\eps$ err. / RMS speed \\
+\midrule
+2 & 0.3 & \num{2.34e-4} & \num{4.99e-1} & \num{2.17e-4} \\
+4 & 0.3 & \num{2.17e-5} & \num{3.39e-2} & \num{1.48e-5} \\
+6 & 0.3 & \num{1.34e-6} & \num{1.88e-3} & \num{8.17e-7} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column tracks the velocity's relative error at every order, confirming
+that the residual is resolvable only down to about (velocity relative error)
+$\times|\bu|$. This is a property of approximate evaluation rather than an
+obstacle: raising the expansion order drives both down together, and at sixth
+order the residual is recovered to better than $0.2\%$. An implementation
+seeking to monitor a small defect must therefore choose its expansion order
+from the defect it wishes to resolve, not from the accuracy it needs in the
+velocity. No result in this paper is affected, all being direct sums, but the
+relation bounds what fast summation delivers and we state it rather than leave
+it to be discovered.
+\end{remark}
+
+\subsection{Two implementation traps}
+
+Filaments must use the closed form \eqref{eq:telescope} rather than point
+quadrature; an implementation using midpoint quadrature obtains a diagnostic
+that appears to work and silently does not.
+
+Separately, panel codes evaluating the solid angle by the Van
+Oosterom--Strackee formula \cite{vanoosterom1983} must treat the in-plane case
+explicitly. At a point in a panel's own plane the denominator turns negative
+inside the triangle and $\operatorname{atan2}$ returns $\pm2\pi$ instead of the
+principal value $0$, with the $\pm1/2$ jump then added by the caller. A code
+with this error still produces plausible surface speeds, because the normal
+component is projected out, and fails only when the Neumann residual is
+checked.
