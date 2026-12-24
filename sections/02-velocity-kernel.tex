@@ -1,19 +1,24 @@
 \section{The velocity kernel}
 \label{sec:kernel}
 
-This section fixes notation and records the reformulation the rest of the paper
-uses. Nothing in it is claimed as new; see
+In this section we fix notation and give the formulation used in the rest of
+the paper.
+
+No claims of novelty are made. See
 \cite{hestenes1984,doran2003,gurlebeck1997book,parameswaran2024}.
 
 \subsection{Algebra}
 
-Work in $Cl(3,0)$ over $\mathbb{R}^3$ with orthonormal basis $\{e_1,e_2,e_3\}$,
-$e_ie_j+e_je_i = 2\delta_{ij}$, and unit pseudoscalar $I = e_1e_2e_3$ satisfying
-$I^2=-1$ and commuting with everything. For vectors,
+Work in $Cl(3,0)$ over $\mathbb{R}^3$ with orthonormal basis
+$\{e_1,e_2,e_3\}$, $e_ie_j+e_je_i = 2\delta_{ij}$, and unit pseudoscalar
+$I = e_1e_2e_3$ satisfying $I^2=-1$ and commuting with everything.
+
+For vectors,
 $\mathbf{a}\mathbf{b} = \mathbf{a}\cdot\mathbf{b}+\mathbf{a}\wedge\mathbf{b}$
-with $\mathbf{a}\wedge\mathbf{b} = I(\mathbf{a}\times\mathbf{b})$. A bivector is
-stored by its dual vector, $B = I\mathbf{w}$; in the cyclic basis
-$\{e_{23},e_{31},e_{12}\}$ the components coincide.
+with $\mathbf{a}\wedge\mathbf{b} = I(\mathbf{a}\times\mathbf{b})$.
+
+A bivector is represented by its dual vector $B = I\mathbf{w}$; on the cyclic
+basis $\{e_{23},e_{31},e_{12}\}$ they have the same components.
 
 \subsection{Flow charge and representation}
 
@@ -22,11 +27,12 @@ the \emph{flow charge}
 \begin{equation}
   Q := \nabla\bu = q + I\bomega ,
 \end{equation}
-a scalar-plus-bivector multivector whose grades are source density and
-vorticity. Two conventions are fixed by the derivation rather than chosen:
-$\nabla$ acts from the left, so the Green's function stands to the left of the
-measure; and the bivector grade is $+I\bomega$, because that is what
-$\nabla\wedge\bu$ produces.
+A multivector is formed as the sum of a scalar and a bivector representing the
+source density and the vorticity respectively.
+
+Two conventions are fixed in the formulation: the Green’s function of the
+differential operator $\nabla$ is to the left of the measure; the bivector of
+grade $+I\bomega$ is the result of applying $\nabla$ to the vector $\bu$.
 
 The fundamental solution of the vector derivative is
 \begin{equation}
@@ -42,24 +48,6 @@ giving
 whose integrand decomposes by grade as
 \begin{align}
   \grade{\bG Q}{1} &= q\,\bG + \bomega\times\bG , \label{eq:grade1}\\
-  \grade{\bG Q}{3} &= I\,(\bG\cdot\bomega) . \label{eq:grade3}
+  \grade{\bG Q}{3} &= I\,(\bG\cdot\bomega) .      \label{eq:grade3}
 \end{align}
-
-Equation \eqref{eq:grade1} is the classical catalogue. With
-$q\,\dd V\to\sigma\,\dd S$ it is the constant-source panel
-\cite{hessmith1967,katzplotkin2001}; with
-$\bomega\,\dd V\to\bgamma\,\dd S$ the vortex sheet; with
-$\bomega\,\dd V\to\Gamma\,\dd\boldsymbol{\ell}$ the Biot--Savart law; with
-$\bomega\,\dd V\to\balpha$ a vortex particle; and a constant-strength doublet
-panel is its edge ring with $\Gamma=\mu$.
-
-\begin{remark}[Mollification]
-\label{rem:moll}
-Regularised cores belong to $\bG$, not to the kernel or any measure. Every blob
-is a radial rescaling $\bG_\delta(\br) = s_\delta(|\br|)\br$ of the same vector,
-and since $s_\delta$ is scalar it commutes with grade projection:
-$\grade{\bG_\delta Q}{k} = s_\delta\grade{\bG Q}{k}$ for every $k$. Smoothing is
-therefore orthogonal to everything below. We use the Rosenhead--Moore blob
-$s_\delta = [4\pi(d^2+\delta^2)^{3/2}]^{-1}$ where a closed-form line integral
-is needed, and the Gaussian otherwise.
-\end{remark}
+Equation \eqref{eq:grade1} is the classical catalogue.

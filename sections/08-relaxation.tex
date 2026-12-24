@@ -1,48 +1,70 @@
 \section{An open question: relaxation}
 \label{sec:relaxation}
 
-Relaxation is applied on a fixed schedule because the drift it corrects has not
-been observable. A free measurement makes its effect an empirical question. We
-report two experiments in opposite regimes and draw a limited conclusion.
+Relaxation is implemented at predetermined intervals, as the drift being
+corrected has been unmeasurable.
 
-In the filament-derived case, Pedrizzetti relaxation applied every step at
-strength $f$ gives $\eps = \num{9.66e-4}$ at $f=0$ against $\num{1.70e-2}$,
-$\num{2.16e-2}$ and $\num{8.40e-3}$ at $f = 0.02, 0.05, 1.0$, with impulse drift
-rising from $\num{3.9e-5}$ to $\num{1.4e-2}$. Every strength worsens both
-measures. The recovered vorticity is sound --- the mean of
-$\cos(\balpha,\bomega)$ is $0.999979$ initially and $0.999829$ at $t=10$, so the
-realignment is nearly a null operation --- and its cumulative effect is
-nonetheless adverse. This is unsurprising: a set lying on a curve with exact
-tangents is already solenoidal to round-off, and a corrective scheme applied to
-a healthy field can only do harm.
+Making free measurements of the drift would make its impact measurable. Here we
+perform two experiments in different regimes, and make a modest deduction.
 
-We therefore built the opposite regime. Vorticity is laid on a Cartesian
-lattice through a ring core with a Gaussian profile, making the initial
-divergence a genuine $O(h^2)$ discretisation error rather than zero, and two
-coaxial rings are leapfrogged to sustain stretching. Here the sign reverses:
-$\eps$ falls from $\num{1.98e-2}$ at $f=0$ to $\num{1.53e-2}$ at $f=0.2$, some
-$23\%$, with a shallow optimum near $f\approx0.05$--$0.2$ and a return to
-$\num{1.96e-2}$ at $f=1$. Impulse drift worsens from $\num{1.4e-3}$ to
-$\num{4}$--$\num{7e-3}$ over the same range.
+In the case of filament derivation, use of Pedrizzetti relaxation with
+parameter $f$ at each step results in $\eps$ of $\num{9.66e-4}$ with $f=0$ and
+$\num{1.70e-2}$, $\num{2.16e-2}$ and $\num{8.40e-3}$ with $f = 0.02, 0.05$ and
+$1.0$ respectively, with impulse drift increasing from $\num{3.9e-5}$ to
+$\num{1.4e-2}$. Thus, both statistics worsen with increasing $f$.
 
-Neither experiment settles the matter and we do not present them as doing so.
-The volumetric setup fails its own validation: measured ring translation speed
-is $18\%$ below Saffman's value \cite{saffman1992} at the finest resolution reached, improving only
-slowly through $-27\%$, $-21\%$, $-18\%$ as $h$ falls. The cause is structural.
-Blob overlap requires $\delta\approx1.3h$ while faithful representation of the
-physical core requires $\delta\ll a$; at particle counts direct summation
-permits these cannot hold together, and $\delta/a = 0.65$ in the finest case, so
-smoothing dominates the core the ring is meant to have. Refining $h$ moreover
-shrinks $\delta$ with it, confounding the study. A $23\%$ reduction that is
-non-monotone in $f$, obtained in a configuration mis-predicting a basic integral
-quantity, supports no claim either way.
+Realignment of the velocity field to match vorticity, given by the mean value
+of $\cos(\balpha,\bomega)$, changes from $0.999979$ at the beginning to
+$0.999829$ at $t=10$.
 
-What the pair does establish is that the effect is regime-dependent with
-opposite signs, so results from either alone would mislead. The methodological
-point stands independently: the effectiveness of relaxation is now measurable
-per configuration at no cost, where previously it could only be inferred from
-stability. Deciding it requires resolutions at which $\delta\ll a$ and
-$\delta\gtrsim h$ hold simultaneously, of order $10^4$--$10^5$ particles, which
-places the question beyond direct summation. Fast summation is therefore a
-prerequisite for answering it rather than an optimisation, and we address it in
-a companion study.
+This suggests that, although realignment is almost totally ineffective, it has
+a negative impact on the overall flow field. Since, numerically, a set of
+points which are on a curve is already divergence free to machine precision,
+applying any realignment to such a field is harmful.
+
+We then designed the other regime. Initial vorticity is specified on a
+Cartesian grid through the cross section of a ring with a Gaussian profile.
+Hence, divergence of the velocity field is $O(h^2)$ and is not exactly zero.
+
+Two rings are then used to produce stretching. In this case, the results are
+opposite: $\eps$ falls from $\num{1.98e-2}$ at $f=0$ to $\num{1.53e-2}$ at
+$f=0.2$, some $23\%$, with a shallow optimum near $f\approx0.05$--$0.2$ and a
+return to $\num{1.96e-2}$ at $f=1$.
+
+Impulse drift worsens from $\num{1.4e-3}$ to $\num{4}$--$\num{7e-3}$ over the
+same range.
+
+Neither experiment provides definitive proof, and we make no such assertion
+here. The volumetric experiment fails validation.
+
+At the highest resolution tested, the speed of ring translation is $18\%$ lower
+than the value predicted by Saffman \cite{saffman1992}, with other values being
+$27\%$, $21\%$ and $18\%$ below Saffman’s value, as resolution $h$ is
+decreased.
+
+This is as a result of overlapping of the blobs, requiring $\delta\approx1.3h$,
+while to represent the physical core, we need $\delta\ll a$. At the resolutions
+tested, these conditions are not simultaneously satisfied, and at the highest
+resolution we have $\delta/a = 0.65$.
+
+Thus, core of the ring is smoothed. Decreasing $h$ decreases $\delta$, which
+worsens the situation.
+
+A $23\%$ reduction in the value of the integral of the velocity field with
+respect to the core is of no consequence, given the miscalculation of the
+integral itself.
+
+The experiments demonstrate that the effects are opposite and depend on the
+regime. Thus, results obtained in each case separately would be erroneous.
+
+From a more general perspective, the level of relaxation may now be quantified
+for each configuration, whereas previously it could only be deduced from the
+stability of the solution.
+
+To obtain any insight, calculations with the constraints $\delta\ll a$ and
+$\delta\gtrsim h$ satisfied simultaneously would have to be carried out. This
+would require the use of about $10^4$--$10^5$ particles, which would make
+calculation with direct summation impossible.
+
+Thus, fast summation is not simply an improvement over direct summation, but is
+essential in this case. This we describe in more detail in a further study.

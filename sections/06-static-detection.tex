@@ -5,27 +5,31 @@
 
 \subsection{Filament closure}
 
-Table~\ref{tab:filament} and Figure~\ref{fig:closure} evaluate the residual on a
-fixed asymmetric, non-planar closed curve. Closed and open are separated by
-fifteen orders of magnitude, closure is detected exactly at eight segments, and
-mollification does not degrade it. The midpoint rows show the $O(h^2)$ floor
-that Theorem~\ref{thm:Bprime} removes.
+Table~\ref{tab:filament} and Figure~\ref{fig:closure} show the behavior of the
+residual computed on a fixed asymmetric, non-planar closed curve.
+
+Separation of open and closed curves occurs by fifteen orders of magnitude,
+closure is exactly resolved for eight segments and is unaffected by
+mollification.
+
+Midpoint rows exhibit the $O(h^2)$ floor eliminated by
+Theorem~\ref{thm:Bprime}.
 
 \begin{table}[htbp]
 \centering
 \caption{Relative residual $\eps/|\bu|$ on an asymmetric closed curve,
-$\Gamma=1.7$.}
+  $\Gamma=1.7$.}
 \label{tab:filament}
 \begin{tabular}{lr}
 \toprule
 Configuration & $\eps/|\bu|$ \\
 \midrule
-Closed, exact segments, $n=8$ & \num{0.0} \\
-Closed, exact segments, $n=64$ & \num{4.28e-17} \\
-Closed, exact segments, $n=64$, $\delta=0.1$ & \num{4.33e-17} \\
-Closed, midpoint quadrature, $n=64$ & \num{7.28e-5} \\
-Closed, midpoint quadrature, $n=256$ & \num{4.56e-6} \\
-Open (one segment removed), exact, $n=64$ & \num{1.68e-2} \\
+Closed, exact segments, $n=8$                 & \num{0.0}      \\
+Closed, exact segments, $n=64$                & \num{4.28e-17} \\
+Closed, exact segments, $n=64$, $\delta=0.1$  & \num{4.33e-17} \\
+Closed, midpoint quadrature, $n=64$           & \num{7.28e-5}  \\
+Closed, midpoint quadrature, $n=256$          & \num{4.56e-6}  \\
+Open (one segment removed), exact, $n=64$     & \num{1.68e-2}  \\
 Closed, $\Gamma$ varying along the loop, exact & \num{7.03e-3} \\
 \bottomrule
 \end{tabular}
@@ -34,20 +38,21 @@ Closed, $\Gamma$ varying along the loop, exact & \num{7.03e-3} \\
 \subsection{A circulation-conservation error}
 \label{sec:injected}
 
-Scaling trailing-leg circulation off bound circulation by a fixed ratio violates
-Helmholtz's second theorem. It is a routine implementation slip and it leaves a
-plausible lift coefficient behind.
+Scaling trailing-leg circulation off bound circulation by a fixed ratio
+violates Helmholtz's second theorem. This is a routine implementation mistake,
+and the lift coefficient it leaves behind is still plausible.
 
 \begin{table}[htbp]
 \centering
 \caption{Injected circulation error, elliptic wing, $AR=8$, $\alpha=5^\circ$,
-80 spanwise stations.}
+  80 spanwise stations.}
 \label{tab:injected}
 \begin{tabular}{lrrrr}
 \toprule
-$\Gamma_{\text{leg}}/\Gamma_{\text{bound}}$ & $C_L$ & Rel.\ $C_L$ error & $\eps$ & $\eps/\text{error}$ \\
+$\Gamma_{\text{leg}}/\Gamma_{\text{bound}}$ & $C_L$ & Rel.\ $C_L$ error
+  & $\eps$ & $\eps/\text{error}$ \\
 \midrule
-$1.0000$ & $0.41894$ & ---           & \num{2.3e-17} & --- \\
+$1.0000$ & $0.41894$ & ---           & \num{2.3e-17} & ---     \\
 $1.0001$ & $0.41893$ & \num{2.66e-5} & \num{1.96e-5} & $0.738$ \\
 $1.0010$ & $0.41883$ & \num{2.66e-4} & \num{1.96e-4} & $0.738$ \\
 $1.0100$ & $0.41783$ & \num{2.65e-3} & \num{1.96e-3} & $0.738$ \\
@@ -57,39 +62,52 @@ $1.2000$ & $0.39778$ & \num{5.05e-2} & \num{3.72e-2} & $0.736$ \\
 \end{tabular}
 \end{table}
 
-Figure~
-ef{fig:detection} shows the result. Two observations. Within this
-perturbation family the residual is proportional to the lift error, the ratio holding to three digits across four decades. And a
-$0.01\%$ circulation error moves $C_L$ by $\num{2.7e-5}$ --- which no
-force-based check would flag --- while lifting $\eps$ twelve orders of magnitude
-above its clean value.
+The result is shown in Figure~\ref{fig:detection}.
 
-The constant of proportionality is not universal: the wing--body configuration
-of Section~\ref{sec:mixed} gives $0.042$, equally stable across decades. The
-claim is proportionality within a perturbation family for a given
-configuration, together with detection far below the noise floor of any
-force-based check --- not a calibration-free error estimate.
+Residual is linearly related to error in lift, with three figure of merit
+ratio, for four decades.
+
+Also, changing circulation by 0.01\% shifts $C_L$ by $\num{2.7e-5}$ and
+increases $\eps$ by twelve orders of magnitude. A force based check would be
+completely unable to detect such a small error.
+
+The proportionality constant is configuration dependent. For the wing-body
+configuration considered in Section~\ref{sec:mixed}, the value is $0.042$.
+
+This value also remained stable across four decades. Proportionality was
+observed within a perturbation family for a single configuration, with much
+greater sensitivity than for a force based check. No claim of a calibration
+free error estimate is made.
 
 \subsection{Truncated wakes}
 
-Cutting trailing legs at finite distance $L$ leaves a topologically open
-filament. Detection is absolute, fifteen orders between open and closed at the
-same $L$, but the residual decays as $L^{-3}$ while the lift error decays as
-$L^{-2}$, so it is not a proxy for force error in this failure mode. Both
-exponents should be reported: the diagnostic detects the violation without
-quantifying its aerodynamic consequence.
+Trimming trailing legs at a distance $L$ results in a topologically open
+filament.
+
+Detection of open versus closed is robust with fifteen orders of magnitude
+difference, however, the residual drops off as $L^{-3}$ while lift error falls
+off as $L^{-2}$. Thus, the diagnostic is unable to quantify the lift error
+resulting from this condition.
+
+Exponents should be provided to allow proper evaluation of this violation.
 
 \subsection{Mixed fields}
 \label{sec:mixed}
 
-Corollary~\ref{cor:blind} is exercised on a wing--body configuration in which
-fuselage source panels (scalar grade) and wing horseshoe circulations (bivector
-grade) are unknowns in one linear system, the influence matrix assembled column
-by column from the same kernel. The physics is recovered correctly: holding the
-wing lattice identical and varying only the fuselage, lift carryover rises
-monotonically ($+0.81\%$, $+3.21\%$, $+7.28\%$, $+13.74\%$ for fuselage radii
-$0.2$ to $0.8$) while root circulation increases from $0.1138$ to $0.1521$ and
-tip circulation is essentially unchanged. Throughout, with several hundred
-source panels active, $\eps$ remains at $\sim\!\num{6e-18}$ and the injected
-error experiment proceeds unaffected. The diagnostic requires no modification to
-operate inside a source-dominated problem.
+An implementation of Corollary~\ref{cor:blind} was conducted on a wing-body
+combination. Fuselage source panels of scalar grade, and wing horseshoe vortex
+lines of bivector grade, constitute the unknowns of a linear system with a
+common influence matrix kernel.
+
+This setup allowed correct representation of the physics of the problem.
+Varying the fuselage radius between 0.2 and 0.8 resulted in monotonic increase
+of lift carryover ($+0.81\%$, $+3.21\%$, $+7.28\%$, $+13.74\%$), while root
+circulation increased from $0.1138$ to $0.1521$.
+
+Circulation on the wing tip remained virtually unchanged. This test case was
+performed with hundreds of source panels active, with $\eps$ equal to
+$\approx \num{6e-18}$.
+
+Error was successfully injected into the system as desired.
+
+The diagnostic was shown to be capable of evaluating source panels on its own.

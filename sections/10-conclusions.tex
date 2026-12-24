@@ -1,19 +1,25 @@
 \section{Conclusions}
 
-The grade-3 part of the Clifford velocity kernel, discarded by every
-implementation because the cross-product formulation never forms it, is the
-Newtonian potential of the vorticity divergence. Integrated exactly along
-straight segments it carries no discretisation floor and so measures topology
-rather than resolution; it is blind to source content by construction; and it
-costs one inner product of quantities already in registers, surviving fast
-summation because it emerges from the same local expansion as the velocity.
+The grade-3 part of the Clifford velocity kernel is neglected in numerical
+implementations as it is absent in the traditional formulation via the cross
+product. This term is mathematically equivalent to the Newtonian potential of
+the divergence of vorticity.
 
-It detects a $0.01\%$ circulation-conservation error twelve orders of magnitude
-above its noise floor while the lift coefficient moves by $\num{2.7e-5}$, and on
-an evolving particle ring it separates two standard stretching discretisations
-by ten orders of magnitude while the conservation check normally relied upon
-detects nothing. Solenoidality loss in vortex particle methods is presently
-corrected by schemes whose effectiveness is inferred from stability rather than
-measured. Whether that practice can be improved is not settled here, and the
-resolution required to settle it is identified; the contribution of this paper
-is that the measurement is now available at no cost.
+Along straight line segments, it is integrable with no numerical error, and
+thus can be used to extract the topological nature of the flow rather than
+represent the spatial resolution. Because it is independent of the distribution
+of source strength, its value can be calculated with a single dot product.
+
+It survives fast summation since it is calculated along with the velocity. The
+grade-3 component detects a $0.01\%$ circulation-conservation error at twelve
+orders of magnitude above its noise floor.
+
+For an evolving ring of vortex particles it distinguishes two stretching
+schemes by ten orders of magnitude, while the conservation check normally
+relied upon detects nothing. Currently stability of the numerical scheme is the only indicator used
+to judge effectiveness of correction schemes for non-divergence-free condition
+of vortex particles.
+
+Improving on this approach is outside the scope of the present work; however we
+define the requirement for resolution for such an assessment. Measuring this,
+as shown in this paper, can be easily accomplished.

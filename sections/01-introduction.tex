@@ -1,84 +1,88 @@
 \section{Introduction}
 \label{sec:intro}
 
-Three-dimensional vortex methods carry a defect that has been understood for
-decades and is rarely measured. The vorticity field represented by a set of
-particles or filaments is not solenoidal. The exact equations preserve
-$\nabla\cdot\bomega=0$; a particle discretisation does not, and the initial
-error is amplified by the stretching term, degrading accuracy and stability in
-long-time and high-Reynolds-number simulation \cite{cottet2000,winckelmans1993}.
-
+A persistent and largely unmeasured shortcoming of three-dimensional vortex
+methods is the lack of solenoidality in the vorticity field represented by the
+discretization particles/filaments. Although the analytic equations of fluid
+motion conserve the condition $\nabla\cdot\bomega=0$, particle methods do not,
+with errors being amplified over time by the vortex stretching term, especially
+in long time simulations of high Reynolds number flows
+\cite{cottet2000,winckelmans1993}.
 The response has been corrective rather than diagnostic. Relaxation schemes due
 to Pedrizzetti \cite{pedrizzetti1992} and Winckelmans \cite{winckelmans1993}
-realign particle strengths with the local vorticity; projection methods map the
-field onto a divergence-free basis. These are applied by default in
-contemporary solvers: the reformulated vortex particle method of Alvarez and
-Ning \cite{alvarez2024} resolves stretching with the transposed scheme and
-treats the divergence of the vorticity field with Pedrizzetti relaxation.
+realign particle strengths with the local vorticity; projection methods, on the
+other hand, project the field into a divergence-free space. Such corrections
+are applied routinely in contemporary solvers. For instance,
+in the recently developed vortex particle method of Alvarez and Ning
+\cite{alvarez2024}, vortex stretching is represented using the transposed
+scheme and Pedrizzetti relaxation is used to reduce divergence in the vorticity
+field.
 
-What is missing is a way to observe the error without paying for it. Evaluating
-$\nabla\cdot\bomega$ directly requires a grid, or a second $O(N^2)$ summation
-against a different kernel; measuring the deviation of a vortex field from the
-nearest divergence-free field requires constructing that field. In consequence
-the defect is suppressed rather than monitored, the strength and frequency of
-the suppression are tuned by experience, and its effectiveness is inferred from
-stability rather than measured.
-
-This paper observes that the quantity is already being computed and thrown
-away, and that recovering it costs a single inner product.
+Currently, there is no way to measure this error at no cost. Directly
+calculating $\nabla\cdot\bomega$ either requires a grid or a separate
+summation, also of order $O(N^2)$, with a different kernel. Similarly,
+computing the distance of a vorticity field to its nearest divergence-free
+counterpart would require computing the latter. Consequently, the error is
+usually ‘managed’ by suppression, the nature of which is based on trial and
+error. The effectiveness of such ‘management’ is inferred from stability of the
+numerical method. Here, it is shown that this suppression is already being
+performed, and the ‘cost’ of recovery is just one inner product.
 
 \subsection{Origin of the diagnostic}
 
-Write the incompressible velocity field as a Clifford-algebra convolution. The
-reformulation is not new. Representing vorticity as a bivector and casting the
-Euler or Navier--Stokes system in geometric-algebra form is established
-\cite{hestenes1984,doran2003,parameswaran2024}, and Clifford analysis has been applied
-to fluid boundary value problems since the work of Gürlebeck and Sprößig
-\cite{gurlebeck1997book,sprossig1997}. In the algebra $Cl(3,0)$ the velocity
-satisfies the single first-order equation
+The incompressible velocity field can be written as a Clifford-algebra
+convolution. This reformulation is not new. Many works have written the Euler
+and Navier-Stokes equations using geometric algebra where vorticity is
+represented as a bivector \cite{hestenes1984,doran2003,parameswaran2024}.
+Similarly, Clifford analysis has been used in many fluid boundary value
+problems following Gürlebeck and Sprößig \cite{gurlebeck1997book,sprossig1997}.
+
+Within the algebra $Cl(3,0)$, the velocity is defined by the first order
+differential equation,
 \begin{equation}
   \nabla\bu = \nabla\cdot\bu + \nabla\wedge\bu = q + I\bomega ,
   \label{eq:field}
 \end{equation}
-and the Green's function of the vector derivative recovers the velocity by
-grade projection, reproducing the classical source and Biot--Savart kernels as
-the scalar and bivector parts of one product.
-
-The product $\bG Q$ is, however, a multivector. Alongside the grade-1 part that
-is the velocity it carries a grade-3 part,
-$\grade{\bG Q}{3} = I(\bG\cdot\bomega)$, which no implementation retains
-because the classical formulation, built on the cross product, never forms it.
-This paper is about that discarded term.
+Using grade projection, the classical source and Biot-Savart kernels correspond
+to the scalar and bivector parts of the product of the Green’s function of the
+vector derivative with a given source term. In general, the product $\bG Q$ is
+a multivector containing both a grade-1 component (the velocity field) and a
+grade-3 component, $\grade{\bG Q}{3} = I(\bG\cdot\bomega)$. No implementation
+currently uses this grade-3 component, because in traditional formulations,
+which make use of cross products, this term is not defined. This paper is about
+that discarded term.
 
 \subsection{A note on adoption}
 
-A reader is not asked to reformulate a solver in geometric algebra. The algebra
-explains where the quantity comes from and why it has the properties it does,
-but the result is a scalar accumulated by three multiplies and two adds inside
-an existing Biot--Savart loop, as set out in Section~\ref{sec:implementation}.
-Nothing else in an existing code need change.
+We do not expect users to rewrite their code to use geometric algebra.
+Geometric algebra is used here only to elucidate the properties and origins of
+this term. To implement this term as part of a Biot-Savart loop, only 3
+multiplications and 2 additions are required as described in
+Section~\ref{sec:implementation}.
+
+Therefore, minimal modifications to the existing code are necessary.
 
 \subsection{Contributions}
 
 \begin{enumerate}
-\item $\eps$ is the Newtonian potential of the vorticity divergence,
-  $\nabla^2\eps = \nabla\cdot\bomega$ (Theorem~\ref{thm:C}), connecting the
-  discarded grade to the defect described above.
-\item Its discrete form carries no resolution floor
-  (Theorem~\ref{thm:Bprime}): integrated exactly along straight segments the
-  term telescopes, so a closed filament of constant circulation cancels
-  identically at any number of segments and any core radius. The residual
-  measures topology, not resolution.
-\item It is blind to source content (Corollary~\ref{cor:blind}), so it operates
-  unmodified inside source-dominated panel solvers.
-\item It is free: one inner product of quantities already formed for the
-  velocity, and $O(1)$ per evaluation under fast summation.
-\item It detects what force-based and conservation-based checks cannot
-  (Sections~\ref{sec:static}--\ref{sec:dynamic}).
+  \item $\eps$ is the Newtonian potential of the vorticity divergence,
+  $\nabla^2\eps = \nabla\cdot\bomega$ (Theorem~\ref{thm:C}), which relates
+  the discarded grade to the defect described above.
+  \item It has no resolution floor when discretized (Theorem~\ref{thm:Bprime}):
+  as long as the straight-segment integrals are computed exactly, they
+  telescope, so the residual of any closed filament of constant circulation is
+  exactly zero, regardless of the number of segments or the core radius. Hence,
+  any non-zero value measures the topology of the filament.
+  \item It is blind to source terms (Corollary~\ref{cor:blind}) and hence is
+  applicable to source-dominated panel methods.
+  \item It is inexpensive to compute: it requires only one inner product of
+  values already computed during the evaluation of velocity, and costs $O(1)$
+  operations per evaluation under fast summation.
+  \item It detects problems that other conservation laws and force-based tests
+  cannot (Sections~\ref{sec:static}--\ref{sec:dynamic}).
 \end{enumerate}
 
-We also report, and do not overstate, an open question. Whether the diagnostic
-can be used to improve relaxation practice is not settled here; two experiments
-in opposite regimes give opposite signs, and Section~\ref{sec:relaxation}
-identifies the resolution required to decide the matter, which lies beyond
-direct summation.
+There is an unresolved problem that we mention here without speculation. Can
+this term be used to develop better relaxation schemes? Two experiments in
+opposite regimes give opposite signs, and Section~\ref{sec:relaxation} shows that the
+required resolution is too high to be determined by direct summation.
